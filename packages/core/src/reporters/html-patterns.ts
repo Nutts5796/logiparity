@@ -35,7 +35,7 @@ export const kindInfo = {
 } as const;
 export function patternKind(group: FindingGroup) {
   const info = kindInfo[group.kind];
-  if (group.cause === 'stale_value') return { ...info, label: 'Stale or lagging values' };
+  if (group.kind === 'value_mapping') return { ...info, label: 'Uncertain value change' };
   if (group.kind === 'datetime_offset' && group.cause !== 'timezone') return { ...info, label: 'Datetime offset' };
   if (group.kind.endsWith('_stride') && group.cause !== 'pagination')
     return { ...info, label: 'Repeated missing rows' };
@@ -97,8 +97,8 @@ export function patternCards(report: Report, presentation: ReportPresentation): 
             ? durationPhrase(delta)
             : group.kind === 'money_delta' && rule?.currency
               ? `${delta > 0n ? '+' : ''}${formatMoneyMajor(delta, group.currency ?? rule.currency)}`.replace('-', '−')
-              : group.cause === 'stale_value'
-                ? 'Some values lag'
+              : group.kind === 'value_mapping'
+                ? 'Values differ; cause uncertain'
                 : group.kind === 'formatting_difference'
                   ? 'Formatting differs'
                   : group.kind === 'number_change'

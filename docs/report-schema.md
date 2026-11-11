@@ -1,6 +1,6 @@
 # JSON report schema, version 1
 
-The machine-readable [JSON Schema](report-schema.json) ships in the package. New optional properties may be added to schemaVersion 1; readers must tolerate unknown fields. Required meanings and money/time units remain stable. Removing fields or changing units requires a new schema version. Readers of older reports may encounter conflict `line` properties and display-string uncertain keys; new reports use physical `row` and key-part arrays. Versions 1.1.0 and 1.2.0 use this version-1 contract.
+The machine-readable [JSON Schema](report-schema.json) ships in the package. New optional properties may be added to schemaVersion 1; readers must tolerate unknown fields. Required meanings and money/time units remain stable. Removing fields or changing units requires a new schema version. Readers of older reports may encounter conflict `line` properties and display-string uncertain keys; new reports use physical `row` and key-part arrays. Versions 1.1.0, 1.2.0 and 1.3.0 use this version-1 contract.
 
 The root requires schemaVersion, entities and findings. Optional patterns.minCount is at least 3 (default 3). groups preserve exact findingIndexes and never contain fewer members than minCount. coverage.explained counts the union of supported pattern members and accounted aggregate findings; needsReview counts the remaining findings. Accounting does not change failure policy.
 
@@ -12,13 +12,15 @@ Reconciliation is keyed by source. Its identity is source total minus reference 
 
 New 1.2.0 group kinds are `formatting_difference` (cause `case_only`, `whitespace_only` or `case_whitespace`) and `number_change` (an exact repeated expected/actual pair). Both retain expected/actual and findingIndexes. `stale_value` remains a consistent-change heuristic that does not establish which side is stale or whether definitions differ.
 
+In 1.3.0, `value_mapping` groups add optional `causeAlternatives: ["vocabulary", "stale_value"]`. Two snapshots alone do not prove which explanation applies, even when some values match or a code is reused. Human summaries and chart headings explicitly disclose this ambiguity and ask to compare field definitions and refresh times. The existing `cause: stale_value` hint, or its absence for vocabulary-shaped mappings, remains for compatibility; consumers must interpret the alternatives before treating that hint as a diagnosis. Older reports without this optional field still render ambiguous value-change wording. Formatting and numeric groups do not receive these alternatives. Findings, group membership, blocking policy and canonical value units are unchanged.
+
 Patterns describe observations. Timezone hints require offset-free source values and a quarter-hour delta; page-boundary hints require pagination or matching configured page-size evidence. Blank values never form mapping or delta patterns. Groups retain every underlying finding and blocking status.
 
 Object properties follow configuration order; findings sort naturally by entity, key, field, source and type. There are no generated clocks or random identifiers in normalized comparison reports. Source errors can include input paths and observed locations, so diagnostics can vary by environment. Human labels and formatted values are supplied separately from configuration.
 
 ## Package exports and scenario reports
 
-Import `logiparity/report-schema.json` and `logiparity/scenario-report-schema.json` (JSON import attributes depend on your runtime), or read the files under docs/ in the installed package. Their versioned raw `$id` URLs identify the 1.2.0 tag; they identify the corresponding versioned release. Validators can register both local schemas without network access.
+Import `logiparity/report-schema.json` and `logiparity/scenario-report-schema.json` (JSON import attributes depend on your runtime), or read the files under docs/ in the installed package. Their versioned raw `$id` URLs identify the corresponding versioned release. Validators can register both local schemas without network access.
 
 The [scenario schema](scenario-report-schema.json) describes `kind: scenario`, events, invariants, affectedOrderCount, runtime errors and optional nested Parity. Both wire schemas use version 1: consumers must tolerate additive optional fields; required meanings or money/time units cannot change without a schema version change. Runtime error reports may contain only the state collected before failure.
 

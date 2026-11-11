@@ -2,6 +2,7 @@ import { relative } from 'node:path';
 import { Document } from 'yaml';
 import type { SourceSample } from '@logiparity/adapters';
 import { columnName, guess, type Guess } from './infer.js';
+import { rankKeys } from './keys.js';
 export interface NamedSample {
   name: string;
   sample: SourceSample;
@@ -23,28 +24,15 @@ export function suggestDraft(samples: NamedSample[], baseDir: string): string {
   }
   const logical = [...new Set([...fields.values()].flatMap((m) => [...m.keys()]))].sort();
   const shared = logical.filter((f) => samples.every((s) => fields.get(s.name)!.has(f)));
-  const candidates = shared
-    .flatMap((field) => {
-      const evidence = samples.map(({ name, sample }) => {
-        const header = fields.get(name)!.get(field)!;
-        const values = sample.rows
-          .map((r) => r[header])
-          .filter((v) => v !== null && v !== undefined && String(v).trim() !== '');
-        return {
-          name,
-          present: values.length,
-          total: sample.rows.length,
-          unique: new Set(values.map((v) => String(v).trim())).size,
-        };
-      });
-      return evidence.every((e) => e.total > 0 && e.present / e.total >= 0.95 && e.unique / e.present >= 0.95)
-        ? [{ field, evidence }]
-        : [];
-    })
-    .sort(
-      (a, b) =>
-        Number(/(?:^|_)id$/.test(b.field)) - Number(/(?:^|_)id$/.test(a.field)) || a.field.localeCompare(b.field),
-    );
+  const candidates = rankKeys(
+    shared.map((field) => ({
+      field,
+      sources: samples.map(({ name, sample }) => ({
+        name,
+        values: sample.rows.map((row) => row[fields.get(name)!.get(field)!]),
+      })),
+    })),
+  );
   notes.push('DRAFT — starting point only. No key, field match, type or endpoint is accepted automatically.');
   notes.push(
     'TODO: review every mapping and type; remove TODO_REVIEW_REQUIRED only after resolving the TODOs. validate must fail until that explicit review.',
@@ -54,9 +42,9 @@ export function suggestDraft(samples: NamedSample[], baseDir: string): string {
   );
   for (const candidate of candidates)
     notes.push(
-      `Candidate key ${JSON.stringify(candidate.field)}: ${candidate.evidence.map((e) => `${e.name} ${e.unique}/${e.present} unique, ${e.present}/${e.total} present`).join('; ')}. TODO choose a key; uniqueness in a sample is not proof.`,
+      `${candidate.unlikely ? 'Unlikely key' : 'Candidate key'} ${JSON.stringify(candidate.field)}: ${candidate.evidence.map((e) => `${e.name} ${e.unique}/${e.present} unique, ${e.present}/${e.total} present`).join('; ')}; ${candidate.idLike ? 'identifier-like name; ' : ''}${candidate.shape}; ${Math.round(candidate.overlap * 100)}% sample value overlap across sources.${candidate.unlikely ? ` Unlikely: ${candidate.reason}.` : ''} TODO choose a key; sample overlap/uniqueness is not proof of full-dataset stability.`,
     );
-  if (!candidates.length)
+  if (!candidates.some((candidate) => !candidate.unlikely))
     notes.push('TODO: no high-presence/high-uniqueness shared key candidate; select or construct a key explicitly.');
   for (const { name, sample } of samples) {
     const unmatched = [...fields.get(name)!].filter(([field]) => !shared.includes(field)).map(([, header]) => header);
@@ -140,10 +128,15 @@ export function suggestDraft(samples: NamedSample[], baseDir: string): string {
     entities: [{ name: 'record', key: 'TODO_REVIEW_KEY', sources, compare }],
     report: { outputs: ['console', 'json', 'html', 'markdown', 'junit'], dir: './logiparity-report' },
   });
-  doc.commentBefore = notes.join('\n');
+  const comment = (text: string) =>
+    text
+      .split('\n')
+      .map((line) => ` ${line}`)
+      .join('\n');
+  doc.commentBefore = comment(notes.join('\n'));
   for (const [field, note] of evidence) {
     const node = doc.getIn(['entities', 0, 'compare', field], true);
-    if (node && typeof node === 'object') Object.assign(node, { commentBefore: note });
+    if (node && typeof node === 'object') Object.assign(node, { commentBefore: comment(note) });
   }
   return doc.toString();
 }

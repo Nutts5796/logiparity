@@ -4,6 +4,8 @@
 
 ### Added
 
+- Ranked sample key suggestions with identifier names, cross-source value overlap and integer/text evidence; amount/date/time-like values are marked as unlikely keys without dropping their fields.
+- Explicit vocabulary/stale-snapshot alternatives in value-change summaries, charts and optional JSON causeAlternatives; the evaluation reports uncertainty separately while retaining strict legacy-label scoring and its regression guard.
 - Offline `logiparity suggest` drafts from bounded local CSV/TSV, XLSX and saved JSON samples, with key candidates, alias matching, every unmatched column and explicit type-evidence/TODO review markers.
 - Seeded mixed-defect cause evaluation, a guard for previously correct labels, an unfilled 50-group FMCSA review sample and an unfilled setup-time measurement protocol. Measured tables and limitations are in docs/evaluation.
 - Contributor rules, architecture documentation, concern-based core layout and an enforced dependency-direction check.
@@ -11,6 +13,7 @@
 
 ### Changed
 
+- Draft YAML comments use a space after `#`. Synthetic evaluation documentation keeps the per-family table before aggregate figures and makes no real-data accuracy claim.
 - Core implementation paths are grouped by concern; public package exports and source compatibility entries retain behavior. The refactor was verified with unchanged existing tests and byte-identical controlled JSON reports.
 - The README leads with the domain-agnostic engine and treats logistics as example packs. Existing published example paths remain valid.
 

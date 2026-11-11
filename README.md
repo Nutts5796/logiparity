@@ -6,7 +6,7 @@ Start with [generic records](examples/generic/README.md) or draft mappings from 
 
 ## Why this matters
 
-A record can agree with an API contract while its export, database copy or UI shows different values. Strict money/time parsing prevents accidental reinterpretation, and cause grouping makes a large set of observations easier to investigate. A cause remains a hypothesis: see the [measured synthetic results and human-review limits](docs/evaluation/README.md). Ordinary one-off findings remain visible and blocking.
+A record can agree with an API contract while its export, database copy or UI shows different values. Strict money/time parsing prevents accidental reinterpretation, and cause grouping makes a large set of observations easier to investigate. A cause remains a hypothesis: repeated enum/text changes can be either a different vocabulary or a stale snapshot, and reports explicitly ask to check definitions and refresh times. See the [per-family synthetic results and human-review limits](docs/evaluation/README.md). Ordinary one-off findings remain visible and blocking.
 
 ## How it differs from tools you already use
 
@@ -99,7 +99,7 @@ cd logiparity-demo
 npx logiparity check --config parity-ui.yaml
 ```
 
-The login command records a private synthetic session in `logiparity-demo/auth/state.json`; restart invalidates it. The generated directory ignores auth and reports. Download CSV/XLSX as above before the UI check. With `--bugs`, the UI adds the stale-status cause to the API/export checks. Its explanation asks to compare refresh timing in both sources and field definitions; the planted demo fixture establishes the UI lag, while this heuristic alone cannot assign blame in real datasets. `demo login` uses the generated service marker, including its actual port.
+The login command records a private synthetic session in `logiparity-demo/auth/state.json`; restart invalidates it. The generated directory ignores auth and reports. Download CSV/XLSX as above before the UI check. With `--bugs`, the UI adds repeated status differences to the API/export checks. The report states that a different vocabulary or a stale snapshot could explain them and asks to compare refresh timing and field definitions. The planted demo fixture establishes the UI lag; those two snapshots alone cannot establish it in real datasets. `demo login` uses the generated service marker, including its actual port.
 
 For a source checkout:
 
@@ -228,7 +228,7 @@ On public data, the [FMCSA Data Parity Monitor](https://nutts5796.github.io/fmcs
 
 ## How it is tested
 
-The automated suite passed 617 [unit](https://github.com/Nutts5796/logiparity/tree/main/tests/unit) and [adapter](https://github.com/Nutts5796/logiparity/tree/main/tests/adapters) tests. The 119 passing [end-to-end tests](https://github.com/Nutts5796/logiparity/tree/main/tests/e2e) exercise real Chromium, disposable PostgreSQL and synthetic HTTP services. Coverage includes core, adapters, scenarios and CLI; packages/ai is tested but excluded from this coverage figure. Unit/adapter line coverage is 91.22% (3,503/3,840), above the 80% gate: core 97.15%, adapters 91.27%, scenarios 82.29% and CLI 65.83%. Scenario runner.ts and CLI subprocess behavior are exercised by e2e and installed-package checks and do not increase unit-process coverage.
+The automated suite passed 624 [unit](https://github.com/Nutts5796/logiparity/tree/main/tests/unit) and [adapter](https://github.com/Nutts5796/logiparity/tree/main/tests/adapters) tests. The 121 passing [end-to-end tests](https://github.com/Nutts5796/logiparity/tree/main/tests/e2e) exercise real Chromium, disposable PostgreSQL and synthetic HTTP services. Coverage includes core, adapters, scenarios and CLI; packages/ai is tested but excluded from this coverage figure. Unit/adapter line coverage is 91.28% (3,518/3,854), above the 80% gate: core 97.15%, adapters 91.27%, scenarios 82.29% and CLI 67.76%. Scenario runner.ts and CLI subprocess behavior are exercised by e2e and installed-package checks and do not increase unit-process coverage.
 
 Installed-package checks cover both optional-peer profiles, public imports and declarations, installed demo/scenario commands and empty-cache offline installation. The 1.3.0 package check uses npm 11.6.0 for plain npm install, npm ci, npm audit and npm audit signatures in default and optional-peer consumer profiles. The full profile uses the exact recorded tested peers (Playwright 1.64.1), matching the lockfile browser and offline kit; public peer ranges remain unchanged. Historical 1.1.0 verification also covered six npm 10/11 profiles and coexistence with older compatible peers. The earlier clean-source quickstart executed the README commands, including plain npm ci, and checked all report formats; that full quickstart was not rerun for 1.3.0.
 

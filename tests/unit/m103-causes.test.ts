@@ -41,7 +41,7 @@ const formats = (report: Awaited<ReturnType<typeof run>>, entity: EntityConfig) 
   junitReport(report, new Date(), { entities: [entity] }),
   jsonReport(report),
 ];
-it('distinguishes lagging statuses from a vocabulary map using matched rows (Crowd9 Karen/Maria)', async () => {
+it('retains the matched-row hint while disclosing both possible causes', async () => {
   const entity = config();
   const rows = Array.from({ length: 10 }, (_, i) => ({ id: 'O' + i, status: 'delivered' }));
   const report = await run(
@@ -57,8 +57,8 @@ it('distinguishes lagging statuses from a vocabulary map using matched rows (Cro
     matchingCount: 7,
   });
   for (const text of formats(report, entity)) {
-    expect(text).toContain('lagging update or a different definition');
-    expect(text).not.toContain('different vocabulary');
+    expect(text).toContain('check the field definition and refresh time');
+    expect(text).toContain('Either a different vocabulary or a stale snapshot');
     expect(text).toContain('In transit');
   }
   expect(patternCards(report, { entities: [entity] })[0]?.chart).toContain('Delivered → In transit');

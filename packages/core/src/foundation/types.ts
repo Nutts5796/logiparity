@@ -107,6 +107,7 @@ export interface FindingGroup {
   count: number;
   currency?: string;
   cause?: 'timezone' | 'pagination' | 'stale_value' | 'case_only' | 'whitespace_only' | 'case_whitespace';
+  causeAlternatives?: ('vocabulary' | 'stale_value')[];
   referenceCount?: number;
   matchingCount?: number;
   kind:

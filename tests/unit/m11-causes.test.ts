@@ -84,7 +84,7 @@ it('describes consistent enum changes with a field noun and compares both source
   );
   expect(report.groups?.[0]).toMatchObject({ cause: 'stale_value', referenceCount: 10, matchingCount: 7 });
   for (const text of texts) {
-    expect(text).toContain('lagging update or a different definition');
+    expect(text).toContain('Either a different vocabulary or a stale snapshot');
     expect(text).not.toContain('N carriers');
     expect(text).not.toContain('synchronization in Company Census');
   }

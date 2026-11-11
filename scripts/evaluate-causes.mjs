@@ -13,6 +13,9 @@ console.log(
   '\nNo group is expected for duplicate/date-only/blank/individual findings. Numeric below-support plants intentionally have two members (minimum group support is three).',
 );
 console.log(
+  'Legacy-label correctness and false-group counts retain the original strict scoring. Cause uncertain overlaps those columns; alternatives are not counted as a correct diagnosis.',
+);
+console.log(
   'Mislabels: ' +
     JSON.stringify(result.rows.filter((r) => r.mislabelled).map((r) => ({ category: r.category, as: r.as }))),
 );

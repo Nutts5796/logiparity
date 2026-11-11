@@ -196,18 +196,14 @@ export function patternWords(group: FindingGroup, presentation: ReportPresentati
       hint: 'Repeated numeric values differ between sources.',
       nextStep: `Check how ${field} is derived or updated in each source.`,
     };
-  if (group.cause === 'stale_value')
-    return {
-      label: 'Stale or lagging values',
-      sentence: `${numberText(group.count)} of ${numberText(group.referenceCount ?? group.count)} ${labels.entity(group.entity)?.pluralLabel ?? 'records'} with ${field} ${value(group.expected)} in ${reference} show ${value(group.actual)} in ${source}; ${numberText(group.matchingCount ?? 0)} match.`,
-      nextStep: 'Compare refresh timing in both sources and the field definitions.',
-      hint: 'Likely a lagging update or a different definition of the field.',
-    };
   return {
-    label: 'Value mapping',
-    sentence: `${numberText(group.count)} ${field} values in ${source} map ${value(group.expected)} to ${value(group.actual)}.`,
-    nextStep: `Check the ${field} mapping for ${source}.`,
-    hint: 'Likely a different vocabulary for the same field.',
+    label: 'Uncertain value change',
+    sentence:
+      group.cause === 'stale_value'
+        ? `${numberText(group.count)} of ${numberText(group.referenceCount ?? group.count)} ${labels.entity(group.entity)?.pluralLabel ?? 'records'} with ${field} ${value(group.expected)} in ${reference} show ${value(group.actual)} in ${source}; ${numberText(group.matchingCount ?? 0)} match.`
+        : `${numberText(group.count)} ${field} values in ${source} map ${value(group.expected)} to ${value(group.actual)}.`,
+    nextStep: 'Compare refresh timing in both sources and the field definitions.',
+    hint: 'Either a different vocabulary or a stale snapshot; check the field definition and refresh time. The two snapshots alone do not establish which.',
   };
 }
 export function markdownCell(text: string): string {

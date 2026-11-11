@@ -176,6 +176,7 @@ export interface EvaluationRow {
   found: number;
   correctlyLabelled: number;
   mislabelled: number;
+  uncertain: number;
   ungrouped: number;
   missed: number;
   falseGroups: number;
@@ -191,6 +192,8 @@ export async function evaluate(cases: Case[]) {
       members: number;
       correct: number;
       wrong: number;
+      uncertain: boolean;
+      alternatives: string[];
       unplanted: number;
     }[] = [];
   const expectedCategories = new Map<string, string>([
@@ -218,7 +221,8 @@ export async function evaluate(cases: Case[]) {
       {},
       { maxFindings: 100000 },
     );
-    const byFinding = new Map<number, string[]>();
+    const byFinding = new Map<number, string[]>(),
+      uncertainFindings = new Set<number>();
     for (const [gIndex, g] of (report.groups ?? []).entries()) {
       const label = predicted(g);
       let right = 0,
@@ -233,8 +237,19 @@ export async function evaluate(cases: Case[]) {
         else if (p.expected === label) right++;
         else wrong++;
         byFinding.set(index, [...(byFinding.get(index) ?? []), label]);
+        if ((g.causeAlternatives?.length ?? 0) > 1) uncertainFindings.add(index);
       }
-      groups.push({ case: c.id, index: gIndex, prediction: label, members: g.count, correct: right, wrong, unplanted });
+      groups.push({
+        case: c.id,
+        index: gIndex,
+        prediction: label,
+        members: g.count,
+        correct: right,
+        wrong,
+        unplanted,
+        uncertain: (g.causeAlternatives?.length ?? 0) > 1,
+        alternatives: g.causeAlternatives ?? [],
+      });
       if (!right) {
         const category = expectedCategories.get(label) ?? 'unplanted';
         const row = rows.get(category) ?? newRow(category, true);
@@ -255,6 +270,7 @@ export async function evaluate(cases: Case[]) {
       if (index < 0) row.missed++;
       else {
         row.found++;
+        if (uncertainFindings.has(index)) row.uncertain++;
         const labels = byFinding.get(index) ?? [];
         if (!labels.length) row.ungrouped++;
         else if (p.expected && labels.every((l) => l === p.expected)) {
@@ -283,6 +299,7 @@ function newRow(category: string, groupable: boolean): EvaluationRow {
     found: 0,
     correctlyLabelled: 0,
     mislabelled: 0,
+    uncertain: 0,
     ungrouped: 0,
     missed: 0,
     falseGroups: 0,
@@ -291,11 +308,11 @@ function newRow(category: string, groupable: boolean): EvaluationRow {
 }
 export function table(rows: EvaluationRow[]): string {
   return [
-    '| Cause / defect | Planted | Found | Correct label | Mislabelled | Ungrouped | Missed | False groups |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    '| Cause / defect | Planted | Found | Correct legacy label | Mislabelled | Cause uncertain | Ungrouped | Missed | False groups |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     ...rows.map(
       (r) =>
-        `| ${r.category} | ${r.planted} | ${r.found} | ${r.groupable ? r.correctlyLabelled : 'n/a'} | ${r.mislabelled} | ${r.ungrouped} | ${r.missed} | ${r.falseGroups} |`,
+        `| ${r.category} | ${r.planted} | ${r.found} | ${r.groupable ? r.correctlyLabelled : 'n/a'} | ${r.mislabelled} | ${r.uncertain} | ${r.ungrouped} | ${r.missed} | ${r.falseGroups} |`,
     ),
   ].join('\n');
 }

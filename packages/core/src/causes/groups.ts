@@ -260,6 +260,9 @@ export function mappingGroups(
                 matchingCount: first.evidence?.matchingCount ?? 0,
               }
             : {}),
+        ...(!formatting && rule?.type !== 'number'
+          ? { causeAlternatives: ['vocabulary', 'stale_value'] as NonNullable<FindingGroup['causeAlternatives']> }
+          : {}),
         expected: first.expected,
         actual: first.actual,
         summary,
